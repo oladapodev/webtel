@@ -1,0 +1,36 @@
+{
+  "name": "webtel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8799",
+    "deploy": "wrangler deploy",
+    "db:local": "wrangler d1 migrations apply webtel --local",
+    "db:remote": "wrangler d1 migrations apply webtel --remote",
+    "check": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "telegram:setup": "node --env-file-if-exists=.dev.vars scripts/telegram-setup.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "latest",
+    "miniflare": "4.20260730.0",
+    "typescript": "^5.9.3",
+    "wrangler": "4.99.0"
+  },
+  "overrides": {
+    "miniflare": {
+      "sharp": "^0.35.4",
+      "undici": "^7.29.0",
+      "ws": "^8.20.2"
+    },
+    "wrangler": {
+      "esbuild": "^0.28.1"
+    }
+  },
+  "description": "A self-hosted website support widget with Telegram replies.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

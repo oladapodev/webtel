@@ -1,0 +1,6 @@
+ADMIN_TOKEN=replace-with-a-random-token-at-least-32-characters
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=
+TELEGRAM_WEBHOOK_SECRET=
+# Optional comma-separated numeric Telegram user IDs. Empty allows any human in the configured support chat.
+TELEGRAM_AGENT_IDS=

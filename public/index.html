@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Webtel · Support inbox</title>
+<link rel="stylesheet" href="styles.css">
+<script src="dashboard.js" defer>
+</script>
+</head>
+<body>
+<header>
+<a class="brand" href="./">
+<span class="mark">W</span>Webtel <span class="muted">/ Support</span>
+</a>
+<div class="header-actions">
+<span id="connection" role="status">Not connected</span>
+<button id="install-toggle">Install widget</button>
+<button id="logout" hidden>Sign out</button>
+</div>
+</header>
+<main>
+<section id="login" class="login card">
+<span class="eyebrow">YOUR SUPPORT DESK</span>
+<h1>A little closer to your customers.</h1>
+<p class="muted">Sign in to keep every conversation moving.</p>
+<form id="login-form">
+<label for="password">Admin password</label>
+<input id="password" type="password" autocomplete="current-password" required>
+<button class="primary">Open inbox →</button>
+</form>
+<p id="login-error" role="alert">
+</p>
+</section>
+<section id="install" class="card install" hidden>
+<div class="section-heading">
+<div>
+<span class="eyebrow">READY WHEN YOU ARE</span>
+<h2>Add Webtel to your website</h2>
+</div>
+<button id="install-close" aria-label="Close installation panel">✕</button>
+</div>
+<p class="muted">Paste this snippet before the closing &lt;/body&gt; tag. Allow your website origin in your server configuration.</p>
+<label for="site">Site ID</label>
+<input id="site" value="default" maxlength="100">
+<pre>
+<code id="snippet">
+</code>
+</pre>
+<div class="row">
+<button id="copy" class="primary">Copy snippet</button>
+<button id="test-widget">Test widget</button>
+<span id="copy-status" role="status">
+</span>
+</div>
+<p id="config-status" class="muted">Sign in to check site and Telegram configuration.</p>
+<p class="muted">In Telegram, support clicks Connect on a conversation, then sends messages or files normally. Use /chats to switch conversations.</p>
+</section>
+<section id="workspace" hidden>
+<div class="page-heading">
+<div>
+<span class="eyebrow">CONVERSATIONS</span>
+<h1>Support inbox <span id="count" class="count">0</span>
+</h1>
+</div>
+<button id="refresh">↻ Refresh</button>
+</div>
+<p id="global-error" role="alert">
+</p>
+<div class="inbox">
+<aside>
+<div class="list-tools">
+<label class="sr-only" for="search">Search conversations</label>
+<input id="search" type="search" placeholder="Search name, email or message">
+<label class="sr-only" for="filter">Filter status</label>
+<select id="filter">
+<option value="all">All conversations</option>
+<option value="open">Open</option>
+<option value="pending">Pending</option>
+<option value="resolved">Resolved</option>
+</select>
+</div>
+<div id="sessions" aria-label="Conversations">
+</div>
+</aside>
+<section class="conversation">
+<div id="blank" class="empty">
+<div class="empty-icon">↗</div>
+<h2>Good conversations start here</h2>
+<p class="muted">Choose a conversation to read and reply.<br>No messages yet? Install the widget to get started.</p>
+<button id="empty-install">Set up your widget</button>
+</div>
+<div id="thread" hidden>
+<div class="thread-header">
+<div>
+<h2 id="visitor-name">
+</h2>
+<p id="visitor-meta" class="muted">
+</p>
+<p id="visitor-page" class="muted">
+</p>
+</div>
+<label>Status<select id="status">
+<option value="open">Open</option>
+<option value="pending">Pending</option>
+<option value="resolved">Resolved</option>
+</select>
+</label>
+</div>
+<div id="messages" role="log" aria-label="Conversation messages" aria-live="polite">
+</div>
+<form id="reply-form">
+<div class="file-tools">
+<input id="file" type="file" hidden>
+<button id="attach" type="button">Attach file</button>
+<span>Up to 10 MB</span>
+<span id="file-chip" class="file-chip" hidden>
+<span id="file-name">
+</span>
+<button id="file-remove" type="button" aria-label="Remove attachment">×</button>
+</span>
+</div>
+<label class="sr-only" for="reply">Your reply</label>
+<textarea id="reply" maxlength="3000" placeholder="Write a helpful reply…" rows="3" required>
+</textarea>
+<div class="compose-bottom">
+<span id="reply-hint" class="muted" role="status">Replies are sent directly to the visitor.</span>
+<button id="send" class="primary">Send reply ↑</button>
+</div>
+</form>
+</div>
+</section>
+</div>
+</section>
+</main>
+<footer>Webtel <span>Simple support. Real connection.</span>
+</footer>
+</body>
+</html>

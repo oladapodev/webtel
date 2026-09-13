@@ -1,0 +1,582 @@
+:root {
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #172437;
+  background: #f7f9fc;
+  font-synthesis: none
+}
+
+* {
+  box-sizing: border-box
+}
+
+body {
+  margin: 0
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid #dce3ec;
+  border-radius: 8px;
+  background: white;
+  color: #334155;
+  padding: 8px 13px;
+  font-weight: 600
+}
+
+button:hover {
+  background: #f1f5f9
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: wait
+}
+
+.primary {
+  background: #2563eb;
+  color: white;
+  border-color: #2563eb
+}
+
+.primary:hover {
+  background: #1d4ed8
+}
+
+input,
+textarea,
+select {
+  border: 1px solid #dce3ec;
+  border-radius: 8px;
+  padding: 10px;
+  background: white;
+  color: #172437
+}
+
+input,
+textarea {
+  width: 100%
+}
+
+textarea {
+  resize: vertical
+}
+
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 6px
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid #93b9ff;
+  outline-offset: 2px
+}
+
+[hidden] {
+  display: none !important
+}
+
+header {
+  height: 76px;
+  background: white;
+  border-bottom: 1px solid #e5eaf1;
+  padding: 0 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #152238;
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -.5px
+}
+
+.brand .muted {
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: #2563eb;
+  border-radius: 9px;
+  color: white;
+  font-size: 20px
+}
+
+.muted {
+  color: #7a8799
+}
+
+.header-actions,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px
+}
+
+#connection {
+  font-size: 12px;
+  color: #64748b
+}
+
+#connection::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #94a3b8;
+  margin-right: 6px
+}
+
+#connection.online::before {
+  background: #22a078
+}
+
+main {
+  max-width: 1260px;
+  margin: 36px auto;
+  padding: 0 24px;
+  min-height: calc(100vh - 174px)
+}
+
+h1 {
+  font-size: 28px;
+  letter-spacing: -.8px;
+  margin: 4px 0 0;
+  font-weight: 650
+}
+
+h2 {
+  font-size: 17px;
+  letter-spacing: -.3px;
+  margin: 0
+}
+
+p {
+  margin: 8px 0
+}
+
+.eyebrow {
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.7px;
+  color: #74849b
+}
+
+.card {
+  background: white;
+  border: 1px solid #e0e6ef;
+  border-radius: 12px;
+  padding: 26px
+}
+
+.login {
+  max-width: 450px;
+  margin: 100px auto
+}
+
+.login h1 {
+  line-height: 1.25;
+  margin: 12px 0
+}
+
+.login form {
+  display: grid;
+  gap: 10px;
+  margin-top: 26px
+}
+
+.install {
+  margin-bottom: 24px
+}
+
+.install input {
+  max-width: 280px;
+  display: block
+}
+
+.install pre {
+  overflow: auto;
+  background: #f4f7fb;
+  padding: 15px;
+  border-radius: 8px;
+  font-size: 12px
+}
+
+.section-heading,
+.page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px
+}
+
+.page-heading {
+  margin-bottom: 22px
+}
+
+.count {
+  font-size: 12px;
+  vertical-align: middle;
+  letter-spacing: 0;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #e9eef6;
+  color: #68798e
+}
+
+.inbox {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  background: white;
+  border: 1px solid #dfe6ef;
+  border-radius: 12px;
+  overflow: hidden;
+  min-height: 580px
+}
+
+.inbox aside {
+  border-right: 1px solid #e5eaf1
+}
+
+.list-tools {
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+  border-bottom: 1px solid #e5eaf1
+}
+
+.list-tools input,
+.list-tools select {
+  font-size: 12px
+}
+
+.session {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid #eff2f6;
+  border-radius: 0;
+  padding: 18px;
+  display: block;
+  background: white;
+  font-weight: 400
+}
+
+.session.active {
+  background: #eff5ff;
+  box-shadow: inset 3px 0 #2563eb
+}
+
+.session-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px
+}
+
+.session strong {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+.session p {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: #8090a5;
+  margin: 5px 0 0
+}
+
+.badge {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #edf2f7;
+  color: #64748b
+}
+
+.badge.open {
+  background: #e8f5ef;
+  color: #258466
+}
+
+.badge.pending {
+  background: #fff3db;
+  color: #96711b
+}
+
+#sessions {
+  max-height: 600px;
+  overflow: auto
+}
+
+.empty {
+  padding: 100px 30px;
+  text-align: center
+}
+
+.empty-icon {
+  display: grid;
+  place-items: center;
+  margin: 0 auto 20px;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #eff5ff;
+  color: #2563eb;
+  font-size: 24px
+}
+
+.empty p {
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 10px 0 20px
+}
+
+.thread-header {
+  padding: 21px 24px;
+  border-bottom: 1px solid #e5eaf1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px
+}
+
+.thread-header p {
+  font-size: 11px;
+  overflow-wrap: anywhere
+}
+
+.thread-header select {
+  display: block;
+  padding: 5px;
+  font-size: 12px;
+  margin-top: 4px
+}
+
+#messages {
+  height: 365px;
+  overflow: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px
+}
+
+.message {
+  max-width: 83%;
+  align-self: flex-start
+}
+
+.message.agent {
+  align-self: flex-end
+}
+
+.bubble {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px
+}
+
+.agent .bubble {
+  background: #eff5ff;
+  color: #244c8e
+}
+
+.message small {
+  display: block;
+  color: #8b97a8;
+  font-size: 10px;
+  margin: 4px 2px
+}
+
+.agent small {
+  text-align: right
+}
+
+#reply-form {
+  border-top: 1px solid #e5eaf1;
+  padding: 16px 20px
+}
+
+#reply-form textarea {
+  border: 0;
+  padding: 4px;
+  min-height: 65px
+}
+
+.compose-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px
+}
+
+.compose-bottom span {
+  font-size: 11px
+}
+
+[role=alert] {
+  color: #b44747;
+  font-size: 12px
+}
+
+footer {
+  max-width: 1212px;
+  margin: 25px auto;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 24px;
+  color: #8b97a8;
+  font-size: 11px
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0
+}
+
+@media(max-width:760px) {
+  header {
+    padding: 12px 18px;
+    height: auto;
+    flex-wrap: wrap
+  }
+
+  .brand .muted {
+    display: none
+  }
+
+  .header-actions {
+    flex-wrap: wrap
+  }
+
+  main {
+    margin: 24px auto;
+    padding: 0 14px
+  }
+
+  .inbox {
+    grid-template-columns: 1fr
+  }
+
+  .inbox aside {
+    border-right: 0;
+    border-bottom: 1px solid #e5eaf1
+  }
+
+  #sessions {
+    max-height: 220px
+  }
+
+  .empty {
+    padding: 50px 20px
+  }
+
+  .thread-header {
+    padding: 16px
+  }
+
+  #messages {
+    height: 320px
+  }
+
+  .compose-bottom {
+    align-items: flex-end
+  }
+
+  .login {
+    margin: 40px auto
+  }
+
+  .page-heading h1 {
+    font-size: 24px
+  }
+}
+
+.attachment {
+  display: grid;
+  gap: 7px;
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid #dce3ed;
+  border-radius: 9px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.attachment img,
+.attachment video {
+  display: block;
+  max-width: 100%;
+  max-height: 240px;
+  border-radius: 6px;
+}
+
+.attachment audio {
+  width: 100%;
+  max-width: 280px;
+}
+
+.attachment a {
+  color: #2563eb;
+}
+
+.file-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: #748297;
+}
+
+.file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.file-chip button {
+  padding: 3px 7px;
+}
