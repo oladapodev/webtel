@@ -1,4 +1,4 @@
-import { Globe, MessageSquare, Settings, Wifi, WifiOff } from 'lucide-react';
+import { BookOpen, Globe, MessageSquare, Settings, Wifi, WifiOff } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cx } from '../lib/format.ts';
 import { useRealtime } from '../realtime.tsx';
@@ -105,6 +105,20 @@ export function NavRail() {
           })}
         </nav>
         <div className="mt-auto flex flex-col items-center gap-1">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <a
+                href="/docs"
+                target="_blank"
+                rel="noopener"
+                aria-label="Widget documentation"
+                className="focus-ring flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <BookOpen className="size-4" aria-hidden="true" />
+              </a>
+            </TooltipTrigger>
+            <TooltipContent side="right">Widget documentation</TooltipContent>
+          </Tooltip>
           <ConnectionIndicator />
           <ThemeToggleButton />
         </div>
@@ -136,6 +150,21 @@ export function NavRail() {
             </Tooltip>
           );
         })}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <a
+              href="/docs"
+              target="_blank"
+              rel="noopener"
+              aria-label="Widget docs"
+              className="focus-ring flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <BookOpen className="size-5" aria-hidden="true" />
+              <span>Docs</span>
+            </a>
+          </TooltipTrigger>
+          <TooltipContent side="top">Widget documentation</TooltipContent>
+        </Tooltip>
       </nav>
     </>
   );

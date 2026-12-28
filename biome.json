@@ -1,6 +1,14 @@
 {
   "files": {
-    "includes": ["**", "!dist", "!node_modules", "!.wrangler", "!package-lock.json"]
+    "includes": [
+      "**",
+      "!dist",
+      "!node_modules",
+      "!.wrangler",
+      "!package-lock.json",
+      "!deploy.local.json",
+      "!wrangler.local.jsonc"
+    ]
   },
   "formatter": {
     "indentStyle": "space",

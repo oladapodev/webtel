@@ -31,7 +31,7 @@ To update later, pull the changes and run `npm run setup` again.
 
 ## Customize the widget
 
-Change colors, texts and position in the inbox, or take full control from your own website with CSS variables, your own stylesheet, a JavaScript API and events. See the [widget guide](docs/widget.md).
+Change colors, texts and position in the inbox, or take full control from your own website with CSS variables, your own stylesheet, a JavaScript API and events. See the [widget guide](docs/widget.md), also published at `/docs` on your chat domain with a live playground. That page is public and needs no sign-in.
 
 ## Run locally
 

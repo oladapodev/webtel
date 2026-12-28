@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Check, Copy, Plus, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Check, Copy, ExternalLink, Plus, Trash2, X } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -544,10 +544,24 @@ function SiteForm({ siteId, initial }: { siteId: string | null; initial: SiteFor
           {siteId !== null && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-sm">Install snippet</CardTitle>
-                <p className="text-xs text-muted-foreground">
-                  Paste this before the closing body tag on {name.trim() || 'your website'}.
-                </p>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <CardTitle className="text-sm">Install snippet</CardTitle>
+                    <p className="mt-1.5 text-xs text-muted-foreground">
+                      Paste this before the closing body tag on {name.trim() || 'your website'}.
+                    </p>
+                  </div>
+                  <Button asChild variant="ghost" size="sm" className="-mr-2 shrink-0">
+                    <a
+                      href={`/docs?site=${encodeURIComponent(siteId)}`}
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      Documentation
+                      <ExternalLink aria-hidden="true" />
+                    </a>
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent>
                 <pre className="overflow-x-auto rounded-lg border border-border bg-muted p-3 text-xs text-foreground">

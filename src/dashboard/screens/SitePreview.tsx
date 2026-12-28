@@ -16,22 +16,26 @@ const handlers: ViewHandlers = {
 };
 
 // Sized to fit the preview card; everything else is what visitors get.
-function previewOptions(settings: WidgetSettings) {
-  return resolveOptions(settings, { width: 280, height: 430, offset: { x: 14, y: 14 } });
+function previewOptions(settings: WidgetSettings, radius: number) {
+  return resolveOptions(settings, { width: 280, height: 430, offset: { x: 14, y: 14 }, radius });
 }
 
 /** Renders the real widget, so the preview can never drift from what visitors see. */
 export function SitePreview({
   settings,
   siteName,
+  radius = 16,
 }: {
   settings: WidgetSettings;
   siteName: string;
+  radius?: number;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<View | null>(null);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
+  const radiusRef = useRef(radius);
+  radiusRef.current = radius;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -39,7 +43,7 @@ export function SitePreview({
     const initial = settingsRef.current;
     const view = createView(
       window.location.origin,
-      previewOptions(initial),
+      previewOptions(initial, radiusRef.current),
       effectiveTheme(initial.theme),
       handlers,
     );
@@ -54,8 +58,8 @@ export function SitePreview({
   }, []);
 
   useEffect(() => {
-    viewRef.current?.applyOptions(previewOptions(settings), effectiveTheme(settings.theme));
-  }, [settings]);
+    viewRef.current?.applyOptions(previewOptions(settings, radius), effectiveTheme(settings.theme));
+  }, [settings, radius]);
 
   return (
     <div
