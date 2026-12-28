@@ -1,12 +1,13 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "webtel",
-  "main": "src/index.ts",
+  "main": "src/worker/index.ts",
   "compatibility_date": "2026-06-01",
   "assets": {
-    "directory": "./public",
+    "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": true
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
   },
   "d1_databases": [
     {
@@ -16,12 +17,27 @@
       "migrations_dir": "migrations"
     }
   ],
-  "triggers": {
-    "crons": [
-      "* * * * *"
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "HUB",
+        "class_name": "LiveHub"
+      }
     ]
   },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["LiveHub"]
+    }
+  ],
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
   "vars": {
-    "SITES": "[{\"id\":\"default\",\"name\":\"My website\",\"origins\":[\"http://localhost:8799\",\"http://127.0.0.1:8799\"]}]"
+    "PUBLIC_URL": "",
+    "TELEGRAM_MODE": "notify",
+    "DAILY_VISITOR_LIMIT": "3000",
+    "RETENTION_DAYS": "90"
   }
 }
