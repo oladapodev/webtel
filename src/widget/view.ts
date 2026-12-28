@@ -22,6 +22,7 @@ export interface View {
   applyOptions(options: ResolvedOptions, theme: EffectiveTheme): void;
   addCss(css: string): void;
   setStatus(status: SessionStatus | null): void;
+  setUnread(count: number): void;
   showStart(): void;
   showChat(): void;
   setOpen(open: boolean): void;
@@ -92,6 +93,7 @@ export function createView(
   let options = initial;
   let sessionStatus: SessionStatus | null = null;
   let selectedFile: File | null = null;
+  let unread = 0;
   let retryAction: (() => void) | null = null;
   let returnFocus: HTMLElement | null = null;
   let previousUserName: string | undefined;
@@ -113,7 +115,10 @@ export function createView(
   launcher.setAttribute('aria-expanded', 'false');
   const iconWrap = make('span', 'icon', 'launcher-icon');
   const labelSpan = make('span', 'label', 'launcher-label');
-  launcher.append(iconWrap, labelSpan);
+  const badge = make('span', 'badge', 'badge');
+  badge.hidden = true;
+  badge.setAttribute('aria-hidden', 'true');
+  launcher.append(iconWrap, labelSpan, badge);
 
   const panel = make('section', 'panel', 'panel');
   panel.id = 'webtel-panel';
@@ -360,7 +365,10 @@ export function createView(
   function updateLauncherAria(): void {
     const open = !panel.hidden;
     launcher.setAttribute('aria-expanded', String(open));
-    launcher.setAttribute('aria-label', open ? options.labels.close : launcherName());
+    const waiting = unread ? ` (${unread} ${options.labels.unread})` : '';
+    launcher.setAttribute('aria-label', open ? options.labels.close : launcherName() + waiting);
+    badge.hidden = open || !unread;
+    badge.textContent = unread > 9 ? '9+' : String(unread);
   }
 
   function applyOptions(next: ResolvedOptions, nextTheme: EffectiveTheme): void {
@@ -616,6 +624,10 @@ export function createView(
     setStatus(next) {
       sessionStatus = next;
       updateStatus();
+    },
+    setUnread(count) {
+      unread = count;
+      updateLauncherAria();
     },
     showStart,
     showChat,

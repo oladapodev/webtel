@@ -5,6 +5,7 @@ import {
   fetchMessages,
   isExpired,
   loadSession,
+  parseSession,
   postAttachment,
   postMessage,
   type SessionCreds,
@@ -44,6 +45,7 @@ const DOCUMENT_EVENTS: Record<WebtelEventName, string> = {
   'message:sent': 'webtel:message:sent',
   'message:received': 'webtel:message:received',
   status: 'webtel:status',
+  unread: 'webtel:unread',
   error: 'webtel:error',
 };
 
@@ -125,6 +127,10 @@ function initWidget(): void {
   const emittedSentIds = new Set<string>();
   let pendingActions: Array<() => void> = [];
   let historyLoaded = false;
+  let unread = 0;
+  let latestReply = 0;
+  const knownReplies = new Set<string>();
+  const unreadReplies = new Set<string>();
   let retryKind: 'sync' | 'send' | 'start' | null = null;
   let sending = false;
   // Changes on reset, so a chat still being created cannot bring back a visitor who signed out.
@@ -139,7 +145,23 @@ function initWidget(): void {
   const chime = createChime();
 
   function unlockSound(): void {
-    if (options?.sound) chime.unlock();
+    if (options?.sound && (session || openState)) chime.unlock();
+  }
+
+  function playSound(): void {
+    if (!options?.sound || !chime.ready()) return;
+    if (!navigator.locks) {
+      chime.play();
+      return;
+    }
+    // Several tabs of the same website receive the reply, but only one should be heard.
+    navigator.locks
+      .request(`webtel-chime:${sessionKey}`, { ifAvailable: true }, async (lock) => {
+        if (!lock) return;
+        chime.play();
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      })
+      .catch(() => {});
   }
 
   function currentLabels(): WebtelLabels {
@@ -246,6 +268,70 @@ function initWidget(): void {
     stop();
   }
 
+  /** Stays connected while the panel is closed, so replies are noticed, unless the chat is resolved. */
+  function updateLive(): void {
+    const wanted = session && view && visibleState && (openState || session.status !== 'resolved');
+    if (!wanted) stopLiveSession();
+    else if (!stopLive) startLiveSession();
+  }
+
+  function setUnread(count: number): void {
+    view?.setUnread(count);
+    if (count === unread) return;
+    unread = count;
+    if (session) {
+      session = { ...session, unread: count };
+      saveSession(sessionKey, session);
+    }
+    emit('unread', { count });
+  }
+
+  function markRead(): void {
+    if (!session || !openState || document.hidden) return;
+    unreadReplies.clear();
+    if (latestReply > (session.read ?? 0)) {
+      // Saved together, so other tabs never see the new position with the old count.
+      session = { ...session, read: latestReply, unread: 0 };
+      saveSession(sessionKey, session);
+    }
+    setUnread(0);
+  }
+
+  function receive(messages: Message[], fullHistory: boolean): void {
+    if (!session) return;
+    const firstSync = !historyLoaded;
+    historyLoaded = true;
+    const replies = messages.filter((message) => message.role === 'agent');
+    const seen = session.read;
+    const fresh = replies.filter(
+      (reply) =>
+        !knownReplies.has(reply.id) &&
+        (!fullHistory || reply.created_at > (seen ?? Number.POSITIVE_INFINITY)),
+    );
+    for (const reply of replies) {
+      knownReplies.add(reply.id);
+      latestReply = Math.max(latestReply, reply.created_at);
+    }
+    if (seen === undefined) {
+      session = { ...session, read: latestReply };
+      saveSession(sessionKey, session);
+    }
+    // Another tab may have shown these replies already; do not overwrite its position.
+    const stored = loadSession(sessionKey);
+    if (stored?.id === session.id && (stored.read ?? 0) > (session.read ?? 0))
+      session = { ...session, read: stored.read };
+    const read = session.read ?? 0;
+    for (const reply of replies) if (reply.created_at > read) unreadReplies.add(reply.id);
+    if (openState && !document.hidden) markRead();
+    else setUnread(unreadReplies.size);
+    if (firstSync || !fresh.length) return;
+    playSound();
+    for (const message of fresh) {
+      if (destroyed || !session) return;
+      emit('message:received', { message });
+    }
+  }
+
   function startLiveSession(): void {
     stopLiveSession();
     if (destroyed || !session || !view) return;
@@ -254,6 +340,7 @@ function initWidget(): void {
       origin,
       sessionId: active.id,
       token: active.token,
+      polls: () => openState,
       sync: () => {
         void sync();
       },
@@ -261,7 +348,8 @@ function initWidget(): void {
         if (destroyed || !session || session.id !== active.id) return;
         setStatus(event.status);
         if (destroyed || !session || session.id !== active.id) return;
-        if (event.messageId && view && !view.hasMessage(event.messageId)) void sync();
+        if (!event.messageId || knownReplies.has(event.messageId)) return;
+        if (view && !view.hasMessage(event.messageId)) void sync();
       },
     });
   }
@@ -271,6 +359,7 @@ function initWidget(): void {
     session = { ...session, status: next };
     saveSession(sessionKey, session);
     if (view) view.setStatus(next);
+    updateLive();
     emit('status', { status: next });
   }
 
@@ -300,7 +389,13 @@ function initWidget(): void {
   async function syncOnce(): Promise<Message[] | null> {
     if (destroyed || !session || !view) return null;
     const requestSession = session;
-    const after = view.queryAfter();
+    // While closed, only count new replies: loading history would also download its files.
+    const background = !openState;
+    const after = background
+      ? requestSession.read === undefined
+        ? null
+        : requestSession.read + 1
+      : view.queryAfter();
     const labels = currentLabels();
     try {
       const page = await fetchMessages(
@@ -314,18 +409,9 @@ function initWidget(): void {
       if (!session || session.id !== requestSession.id) return null;
       setStatus(page.status);
       if (destroyed || !view || !session || session.id !== requestSession.id) return null;
-      const fresh = view.addMessages(page.messages, requestSession);
-      const wasLoaded = historyLoaded;
-      historyLoaded = true;
-      if (wasLoaded) {
-        if (options?.sound && fresh.some((message) => message.role === 'agent')) chime.play();
-        for (const message of fresh) {
-          if (message.role === 'agent') {
-            emit('message:received', { message });
-            if (destroyed) return null;
-          }
-        }
-      }
+      if (!background) view.addMessages(page.messages, requestSession);
+      receive(page.messages, !background && after === null);
+      if (destroyed || !session) return null;
       resolveSent(page.messages);
       if (destroyed) return null;
       if (retryKind === 'sync') clearError();
@@ -336,7 +422,7 @@ function initWidget(): void {
         if (session && session.id === requestSession.id) handleExpired();
         return null;
       }
-      if (!pending && view) {
+      if (!pending && view && openState) {
         showError(
           errorMessage(error, labels.networkError),
           () => {
@@ -372,26 +458,50 @@ function initWidget(): void {
     return task;
   }
 
-  function handleExpired(): void {
+  function forgetSession(): void {
     stopLiveSession();
     session = null;
     pending = null;
     awaitingSent = [];
     emittedSentIds.clear();
+    knownReplies.clear();
+    unreadReplies.clear();
+    latestReply = 0;
     historyLoaded = false;
     syncAgain = false;
     sending = false;
     retryKind = null;
-    saveSession(sessionKey, null);
     if (view) {
       view.resetMessages();
-      view.showStart();
-      view.setStatus(null);
       view.setSending(false);
       view.setStarting(false);
-      if (openState) view.setOpen(true);
+      view.setError(null);
+      view.showStart();
+      view.setStatus(null);
     }
+    setUnread(0);
+  }
+
+  function handleExpired(): void {
+    forgetSession();
+    saveSession(sessionKey, null);
+    if (!openState || !view) return;
+    view.setOpen(true);
     showError(currentLabels().sessionExpired, null, null);
+  }
+
+  // Another tab of this website read the replies or ended the chat.
+  function onStorage(event: StorageEvent): void {
+    if (event.key !== sessionKey || !session) return;
+    const stored = parseSession(event.newValue);
+    if (!stored) {
+      epoch++;
+      forgetSession();
+    } else if (stored.id === session.id && (stored.read ?? 0) > (session.read ?? 0)) {
+      session = { ...session, read: stored.read };
+      unreadReplies.clear();
+      setUnread(stored.unread ?? 0);
+    }
   }
 
   function openPanel(): void {
@@ -402,7 +512,9 @@ function initWidget(): void {
     view.setOpen(true);
     // Covers a page's own chat button. Without a prior click the browser would only log a warning.
     if (navigator.userActivation?.hasBeenActive) unlockSound();
-    if (session) startLiveSession();
+    const connected = Boolean(stopLive);
+    updateLive();
+    if (connected) void sync();
     emit('open', undefined);
   }
 
@@ -411,7 +523,7 @@ function initWidget(): void {
     if (!openState) return;
     openState = false;
     view.setOpen(false);
-    stopLiveSession();
+    updateLive();
     emit('close', undefined);
   }
 
@@ -424,6 +536,7 @@ function initWidget(): void {
     if (destroyed || !view) return;
     visibleState = true;
     view.host.hidden = false;
+    updateLive();
   }
 
   function hideWidget(): void {
@@ -431,6 +544,7 @@ function initWidget(): void {
     if (openState) closePanel();
     visibleState = false;
     view.host.hidden = true;
+    updateLive();
   }
 
   function identityProblem(
@@ -458,21 +572,20 @@ function initWidget(): void {
       destroyController.signal,
     );
     if (destroyed || startedIn !== epoch) throw new DOMException('Cancelled', 'AbortError');
-    session = created;
+    stopLiveSession();
+    session = { ...created, read: 0 };
     historyLoaded = false;
     emittedSentIds.clear();
     awaitingSent = [];
     retryKind = null;
-    saveSession(sessionKey, created);
+    saveSession(sessionKey, session);
     if (view) {
       view.resetMessages();
       view.setError(null);
       view.showChat();
       view.setStatus(created.status);
-      if (openState) {
-        startLiveSession();
-        view.focusCompose();
-      }
+      updateLive();
+      if (openState) view.focusCompose();
     }
     emit('session:start', { id: created.id });
     return created;
@@ -681,28 +794,12 @@ function initWidget(): void {
   function resetWidget(): void {
     if (destroyed) return;
     epoch++;
-    stopLiveSession();
-    session = null;
-    pending = null;
-    awaitingSent = [];
-    emittedSentIds.clear();
-    historyLoaded = false;
-    syncAgain = false;
-    sending = false;
-    retryKind = null;
-    saveSession(sessionKey, null);
     pageOptions = { ...pageOptions };
     delete pageOptions.user;
-    if (view) {
-      view.resetForm();
-      view.resetMessages();
-      view.setSending(false);
-      view.setStarting(false);
-      view.setError(null);
-      view.showStart();
-      view.setStatus(null);
-      if (openState) view.setOpen(true);
-    }
+    view?.resetForm();
+    forgetSession();
+    saveSession(sessionKey, null);
+    if (openState) view?.setOpen(true);
   }
 
   function destroyWidget(): void {
@@ -711,6 +808,10 @@ function initWidget(): void {
     pendingActions = [];
     stopLiveSession();
     document.removeEventListener('webtel:open', onDocumentOpen);
+    document.removeEventListener('visibilitychange', markRead);
+    window.removeEventListener('storage', onStorage);
+    window.removeEventListener('pointerup', unlockSound);
+    window.removeEventListener('keydown', unlockSound);
     if (themeQuery) {
       themeQuery.removeEventListener('change', onThemeChange);
       themeQuery = null;
@@ -774,11 +875,15 @@ function initWidget(): void {
         view = null;
       }
       if (view) {
-        view.root.addEventListener('pointerup', unlockSound);
-        view.root.addEventListener('keydown', unlockSound);
+        document.addEventListener('visibilitychange', markRead);
+        window.addEventListener('storage', onStorage);
+        window.addEventListener('pointerup', unlockSound);
+        window.addEventListener('keydown', unlockSound);
         if (session) {
           view.showChat();
           view.setStatus(session.status);
+          unread = session.unread ?? 0;
+          view.setUnread(unread);
         } else if (view.isIdentityComplete()) {
           view.showChat();
           view.setStatus(null);
@@ -795,7 +900,10 @@ function initWidget(): void {
     initialized = true;
     flushPending();
     if (!destroyed && view && options?.autoOpen && !openState) openPanel();
-    if (!destroyed) emit('ready', undefined);
+    if (destroyed) return;
+    updateLive();
+    emit('ready', undefined);
+    if (unread) emit('unread', { count: unread });
   }
 
   function replayStubQueue(entries: unknown[]): void {
@@ -848,6 +956,7 @@ function initWidget(): void {
     close: () => schedule(closePanel),
     toggle: () => schedule(togglePanel),
     isOpen: () => openState && !destroyed,
+    unreadCount: () => (destroyed ? 0 : unread),
     show: () => schedule(showWidget),
     hide: () => schedule(hideWidget),
     update: (input) => schedule(() => updateWidget(input)),

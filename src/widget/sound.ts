@@ -1,6 +1,8 @@
 export interface Chime {
   /** Browsers only allow sound after a click or key press, so call this from one. */
   unlock(): void;
+  /** False until unlocked. */
+  ready(): boolean;
   play(): void;
   dispose(): void;
 }
@@ -30,6 +32,7 @@ export function createChime(): Chime {
         if (context.state !== 'running') void context.resume().catch(() => {});
       } catch {}
     },
+    ready: () => context?.state === 'running',
     play() {
       // A burst of messages should sound once.
       if (context?.state !== 'running' || Date.now() - lastPlayed < 1000) return;

@@ -5,6 +5,9 @@ export interface SessionCreds {
   id: string;
   token: string;
   status: SessionStatus;
+  /** Time of the newest reply the visitor has seen. Missing in sessions saved by older versions. */
+  read?: number;
+  unread?: number;
 }
 
 export interface Deadline {
@@ -63,9 +66,8 @@ function parseStatus(value: unknown): SessionStatus | null {
   return value === 'open' || value === 'pending' || value === 'resolved' ? value : null;
 }
 
-export function loadSession(key: string): SessionCreds | null {
+export function parseSession(raw: string | null): SessionCreds | null {
   try {
-    const raw = localStorage.getItem(key);
     if (!raw) return null;
     const value: unknown = JSON.parse(raw);
     if (!isRecord(value)) return null;
@@ -76,7 +78,21 @@ export function loadSession(key: string): SessionCreds | null {
       !value.token
     )
       return null;
-    return { id: value.id, token: value.token, status: parseStatus(value.status) ?? 'open' };
+    return {
+      id: value.id,
+      token: value.token,
+      status: parseStatus(value.status) ?? 'open',
+      ...(typeof value.read === 'number' ? { read: value.read } : {}),
+      ...(typeof value.unread === 'number' ? { unread: value.unread } : {}),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function loadSession(key: string): SessionCreds | null {
+  try {
+    return parseSession(localStorage.getItem(key));
   } catch {
     return null;
   }
@@ -84,11 +100,7 @@ export function loadSession(key: string): SessionCreds | null {
 
 export function saveSession(key: string, session: SessionCreds | null): void {
   try {
-    if (session)
-      localStorage.setItem(
-        key,
-        JSON.stringify({ id: session.id, token: session.token, status: session.status }),
-      );
+    if (session) localStorage.setItem(key, JSON.stringify(session));
     else localStorage.removeItem(key);
   } catch {}
 }

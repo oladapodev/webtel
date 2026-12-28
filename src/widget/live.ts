@@ -5,6 +5,8 @@ export interface LiveInput {
   sessionId: string;
   token: string;
   sync: () => void;
+  /** Whether to check on a timer while the connection is down. */
+  polls: () => boolean;
   event: (event: VisitorEvent) => void;
 }
 
@@ -119,11 +121,23 @@ export function startLive(input: LiveInput): () => void {
     else connect();
   }
 
+  // An open socket would stop browsers from restoring the page instantly on Back.
+  function suspend(): void {
+    synced = true;
+    drop(false);
+  }
+
+  function restore(event: PageTransitionEvent): void {
+    if (event.persisted) connect();
+  }
+
   const pingTimer = setInterval(ping, 60000);
   const pollTimer = setInterval(() => {
-    if (!up && !document.hidden) load();
+    if (!up && !document.hidden && input.polls()) load();
   }, 30000);
   document.addEventListener('visibilitychange', visible);
+  window.addEventListener('pagehide', suspend);
+  window.addEventListener('pageshow', restore);
   connect();
 
   return () => {
@@ -131,6 +145,8 @@ export function startLive(input: LiveInput): () => void {
     clearInterval(pingTimer);
     clearInterval(pollTimer);
     document.removeEventListener('visibilitychange', visible);
+    window.removeEventListener('pagehide', suspend);
+    window.removeEventListener('pageshow', restore);
     drop();
   };
 }

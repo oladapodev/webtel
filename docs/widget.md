@@ -164,6 +164,7 @@ Boolean attributes are true when the attribute has no value, `true` or `1`, and 
 | -------------------- | ------------------------------------------------- |
 | `launcher`           | `Open support chat`                               |
 | `close`              | `Close support chat`                              |
+| `unread`             | `unread`                                          |
 | `statusStart`        | `A real conversation starts here.`                |
 | `conversation`       | `Conversation`                                    |
 | `statusOpen`         | `Open`                                            |
@@ -394,9 +395,30 @@ document.dispatchEvent(new Event('webtel:open'));
 
 Both calls need the widget to be loaded already. Use the queue if the link can be clicked before the script arrives.
 
+### Show unread replies on your own button
+
+The built-in launcher shows a badge when a reply arrives while the chat is closed. If you use your own button, listen for `unread`:
+
+```html
+<button type="button" id="support">Support <span id="support-count"></span></button>
+<script>
+  window.webtelSettings = { hideLauncher: true };
+  window.Webtel = window.Webtel || { q: [] };
+  window.Webtel.q.push(['on', 'unread', function (event) {
+    document.getElementById('support-count').textContent = event.count || '';
+  }]);
+  document.getElementById('support').addEventListener('click', function () {
+    window.Webtel.open();
+  });
+</script>
+<script async src="https://chat.example.com/widget.js" data-site="YOUR_SITE_ID"></script>
+```
+
+The widget must be loaded to notice replies. If you load it only after a click, visitors see new replies only after that click.
+
 ### Turn off or replace the sound
 
-A short sound plays when your reply arrives while the panel is open. Turn it off in the inbox, with `data-sound="false"`, or with the `sound` option. To use your own sound, turn off the built-in one and listen for replies:
+A short sound plays when your reply arrives. Turn it off in the inbox, with `data-sound="false"`, or with the `sound` option. To use your own sound, turn off the built-in one and listen for replies:
 
 ```html
 <script>
@@ -470,6 +492,8 @@ Colors are listed as light / dark. `auto` follows `prefers-color-scheme`; forced
 | `--webtel-retry-text`      | `#ac4141` / `#ffb4b4`                                                    |
 | `--webtel-focus`           | `#93b9ff` / `#7aa2ff`                                                    |
 | `--webtel-link`            | `--webtel-accent`                                                        |
+| `--webtel-badge-bg`        | `#dc2626`                                                                |
+| `--webtel-badge-text`      | `#ffffff`                                                                |
 | `--webtel-shadow`          | `0 12px 60px rgba(23, 36, 55, 0.22)` / `0 12px 60px rgba(0, 0, 0, 0.55)` |
 | `--webtel-launcher-shadow` | `0 6px 24px rgba(23, 36, 55, 0.18)` / `0 6px 24px rgba(0, 0, 0, 0.45)`   |
 
@@ -539,7 +563,7 @@ Colors are listed as light / dark. `auto` follows `prefers-color-scheme`; forced
 Every meaningful element has a stable `part` name for `[data-webtel-host]::part(...)`:
 
 - Layout: `root`, `panel`, `header`, `title`, `status`, `close`
-- Launcher: `launcher`, `launcher-icon`, `launcher-label`
+- Launcher: `launcher`, `launcher-icon`, `launcher-label`, `badge`
 - Start form: `start`, `greeting`, `intro`, `name-label`, `name-input`, `email-label`, `email-note`, `email-input`, `begin`
 - Chat: `chat`, `messages`, `empty`, `message`, `message-agent`, `message-visitor`, `bubble`, `bubble-agent`, `bubble-visitor`, `time`
 - Attachments: `attachment`, `attachment-name`, `attachment-status`, `preview`, `download`, `retry-download`
@@ -586,9 +610,10 @@ When the widget script has loaded, `window.Webtel` exposes these members. Action
 | Member                      | Description                                                                                                                                                                                                      |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `open()`                    | Open the panel; shows the widget first if it was hidden. Emits `open`.                                                                                                                                           |
-| `close()`                   | Close the panel and stop live updates. Emits `close`.                                                                                                                                                            |
+| `close()`                   | Close the panel. Emits `close`.                                                                                                                                                                                  |
 | `toggle()`                  | Toggle the panel open or closed.                                                                                                                                                                                 |
 | `isOpen()`                  | `true` while the panel is open.                                                                                                                                                                                  |
+| `unreadCount()`             | Number of replies the visitor has not seen.                                                                                                                                                                      |
 | `show()`                    | Show the widget host element.                                                                                                                                                                                    |
 | `hide()`                    | Close the panel if open and hide the widget host element.                                                                                                                                                        |
 | `update(options)`           | Validate and apply options at any time. Nested `offset`, `labels` and `user` merge with current page values. Invalid fields are ignored with a warning. If `autoOpen` is true and the panel is closed, it opens. |
@@ -618,11 +643,12 @@ Payloads are passed to `on()` handlers and as `event.detail` on document `Custom
 | `message:sent`     | `{ message }`                                      | `webtel:message:sent`     |
 | `message:received` | `{ message }`                                      | `webtel:message:received` |
 | `status`           | `{ status }` (`'open' \| 'pending' \| 'resolved'`) | `webtel:status`           |
+| `unread`           | `{ count }`                                        | `webtel:unread`           |
 | `error`            | `{ message }`                                      | `webtel:error`            |
 
 `message` has this shape: `{ id, role, body, created_at, attachment? }`. `role` is `'visitor'` or `'agent'`. When present, `attachment` is `{ name, mime, size, url }`.
 
-`message:received` fires for new agent replies after the conversation history has loaded, while the panel is open. It does not fire for the initial history load.
+`message:received` fires for new agent replies, also while the panel is closed. It does not fire for replies that were already there when the page loaded; `unread` reports those.
 
 `ready` fires after initialization finishes, even when the website is disabled, so queued callbacks still run.
 
@@ -716,7 +742,7 @@ The widget runs on your website's origin. Its browser storage lives on your doma
 
 `localStorage` keys:
 
-- `webtel-session:<script origin>:<siteId>` stores the current conversation's visitor credentials as `{ id, token, status }`. It is removed when the session expires or when `Webtel.reset()` runs.
+- `webtel-session:<script origin>:<siteId>` stores the current conversation's visitor credentials and read position as `{ id, token, status, read, unread }`. It is removed when the session expires or when `Webtel.reset()` runs.
 - `webtel-config:<script origin>:<siteId>` stores the last good website config `{ enabled, widget }`. It is used if the config request fails; built-in defaults are the final fallback. It stays until the browser storage is cleared.
 
 What the widget sends to its Webtel origin:
@@ -724,7 +750,7 @@ What the widget sends to its Webtel origin:
 - On load, `GET /api/widget/<siteId>` to read the website's enabled state and widget settings. No visitor information is included.
 - When a visitor starts a conversation, `POST /api/sessions` with `{ siteId, name, email?, pageUrl? }`. `pageUrl` is the page origin and path, without the query string or hash.
 - Visitor messages and attachments as `GET` and `POST /api/sessions/<id>/messages` and `POST /api/sessions/<id>/attachments`, authorized with the visitor session token. Attachments are downloaded from `/api/sessions/<id>/attachments/<messageId>` with the same token.
-- A WebSocket at `/api/sessions/<id>/live` while the panel is open, using subprotocols `webtel` and `auth.<base64url(token)>`, with a `ping` every 60 seconds.
+- A WebSocket at `/api/sessions/<id>/live` while the panel is open or the visitor has an unresolved chat, using subprotocols `webtel` and `auth.<base64url(token)>`, with a `ping` every 60 seconds.
 
 The widget itself contacts only your Webtel server. That server forwards visitor messages to Telegram when notifications are set up, and all attached files are stored by Telegram. Resolved conversations are deleted from the server after 90 days without activity by default; files already sent to Telegram stay there. Mention this in your privacy policy. The admin token is never present on the public website, and the visitor session token is never exposed through the API or events.
 
@@ -735,9 +761,9 @@ The widget uses `adoptedStyleSheets` when available and a `<style>` fallback oth
 - Message text is limited to 3000 characters. Empty text is allowed only when a file is attached.
 - Each attached file can be up to 10 MB.
 - The name field is limited to 80 characters, email to 254 characters, `title` to 60, `greeting` to 120, `intro` to 300, `launcherLabel` to 30 and each label value to 500.
-- Replies arrive live only while the panel is open. The live connection stops when the panel closes; opening it again loads new messages. If the live connection drops while the panel is open, the widget checks for new messages every 30 seconds while the tab is visible, and retries the live connection with increasing delays.
+- Visitors with an unresolved chat stay connected while the panel is closed, so a new reply shows a badge and plays a sound. This uses one or two requests per page load. Resolved chats connect only when the visitor opens the panel, so a reply sent after resolving is seen then. If the live connection drops, the widget retries with increasing delays, and checks every 30 seconds while the panel is open and the tab is visible.
 - Inbox design changes can take up to an hour to reach returning visitors. The widget config is served with `Cache-Control: public, max-age=3600`, so a browser can reuse an older copy for up to an hour.
-- Under 480 px wide, the open panel takes the full screen. On larger screens it uses the `width`, `height`, `radius` and `offset` settings.
+- On phones, upright or sideways, the open panel takes the full screen, as it does in any window under 480 px wide. On larger screens it uses the `width`, `height`, `radius` and `offset` settings.
 
 ## Troubleshooting
 

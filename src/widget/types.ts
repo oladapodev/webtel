@@ -3,6 +3,7 @@ import type { Message, SessionStatus, WidgetSettings } from '../shared/contract.
 export interface WebtelLabels {
   launcher: string;
   close: string;
+  unread: string;
   statusStart: string;
   conversation: string;
   statusOpen: string;
@@ -68,6 +69,7 @@ export interface WebtelEvents {
   'message:sent': { message: Message };
   'message:received': { message: Message };
   status: { status: SessionStatus };
+  unread: { count: number };
   error: { message: string };
 }
 
@@ -78,6 +80,7 @@ export interface WebtelApi {
   close(): void;
   toggle(): void;
   isOpen(): boolean;
+  unreadCount(): number;
   show(): void;
   hide(): void;
   update(options: WebtelOptions): void;

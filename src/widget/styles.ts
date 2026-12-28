@@ -92,6 +92,9 @@ export function effectiveTheme(theme: 'light' | 'dark' | 'auto'): EffectiveTheme
     : 'light';
 }
 
+// Touch only, so a short desktop window keeps the popup.
+const SIDEWAYS_PHONE = '(max-height: 479px) and (max-width: 959px) and (pointer: coarse)';
+
 export function buildCss(options: ResolvedOptions, theme: EffectiveTheme): string {
   const p = theme === 'dark' ? DARK : LIGHT;
   const onAccent = accentText(options.accent);
@@ -286,6 +289,22 @@ export function buildCss(options: ResolvedOptions, theme: EffectiveTheme): strin
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.launcher .badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: ${v('--webtel-badge-bg', '#dc2626')};
+  color: ${v('--webtel-badge-text', '#ffffff')};
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
 }
 
 .shell[data-side="right"] .launcher {
@@ -730,7 +749,7 @@ export function buildCss(options: ResolvedOptions, theme: EffectiveTheme): strin
   flex: none;
 }
 
-@media (max-width: 479px) {
+@media (max-width: 479px), ${SIDEWAYS_PHONE} {
   .shell[data-side="left"] .panel,
   .shell[data-side="right"] .panel {
     position: fixed;
@@ -755,6 +774,13 @@ export function buildCss(options: ResolvedOptions, theme: EffectiveTheme): strin
   .shell .input,
   .shell .textarea {
     font-size: 16px;
+  }
+}
+
+@media ${SIDEWAYS_PHONE} {
+  .header {
+    align-items: center;
+    padding: 4px 16px;
   }
 }
 

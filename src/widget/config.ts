@@ -28,6 +28,7 @@ export const defaultSettings: WidgetSettings = {
 export const defaultLabels: WebtelLabels = {
   launcher: 'Open support chat',
   close: 'Close support chat',
+  unread: 'unread',
   statusStart: 'A real conversation starts here.',
   conversation: 'Conversation',
   statusOpen: 'Open',
