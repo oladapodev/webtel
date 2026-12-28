@@ -24,6 +24,7 @@ import {
   validName,
 } from './config.ts';
 import { startLive } from './live.ts';
+import { createChime } from './sound.ts';
 import { effectiveTheme } from './styles.ts';
 import type {
   WebtelApi,
@@ -135,6 +136,11 @@ function initWidget(): void {
   let syncResult: Message[] | null = null;
   const listeners = new Map<WebtelEventName, Set<(payload: unknown) => void>>();
   const destroyController = new AbortController();
+  const chime = createChime();
+
+  function unlockSound(): void {
+    if (options?.sound) chime.unlock();
+  }
 
   function currentLabels(): WebtelLabels {
     return options ? options.labels : defaultLabels;
@@ -312,6 +318,7 @@ function initWidget(): void {
       const wasLoaded = historyLoaded;
       historyLoaded = true;
       if (wasLoaded) {
+        if (options?.sound && fresh.some((message) => message.role === 'agent')) chime.play();
         for (const message of fresh) {
           if (message.role === 'agent') {
             emit('message:received', { message });
@@ -393,6 +400,8 @@ function initWidget(): void {
     if (openState) return;
     openState = true;
     view.setOpen(true);
+    // Covers a page's own chat button. Without a prior click the browser would only log a warning.
+    if (navigator.userActivation?.hasBeenActive) unlockSound();
     if (session) startLiveSession();
     emit('open', undefined);
   }
@@ -707,6 +716,7 @@ function initWidget(): void {
       themeQuery = null;
     }
     destroyController.abort();
+    chime.dispose();
     if (view) {
       view.destroy();
       view = null;
@@ -764,6 +774,8 @@ function initWidget(): void {
         view = null;
       }
       if (view) {
+        view.root.addEventListener('pointerup', unlockSound);
+        view.root.addEventListener('keydown', unlockSound);
         if (session) {
           view.showChat();
           view.setStatus(session.status);

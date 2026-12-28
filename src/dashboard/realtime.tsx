@@ -19,6 +19,7 @@ import {
   upsertSession,
 } from './cache.ts';
 import { useRoute } from './router.tsx';
+import { playMessageSound, unlockSoundOnInteraction } from './sound.ts';
 
 interface RealtimeValue {
   connected: boolean;
@@ -59,6 +60,8 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   const [unread, setUnread] = useState<Set<string>>(() => new Set());
   const connectedRef = useRef(false);
   const replacedRef = useRef(false);
+
+  useEffect(() => unlockSoundOnInteraction(), []);
 
   const markRead = useCallback((id?: string) => {
     if (document.hidden) return;
@@ -178,6 +181,9 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       const session = event.session;
       upsertSession(queryClient, session);
       updateThreadSession(queryClient, session);
+
+      // Visitor messages leave a chat open; replies make it pending.
+      if (event.messageId && session.status === 'open') playMessageSound();
 
       const current = routeRef.current;
       const selectedVisible =

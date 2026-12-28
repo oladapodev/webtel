@@ -1,14 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
 import { LogOut, Monitor, Moon, Sun } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { Spinner } from '@/components/ui/spinner';
+import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useAuth } from '../auth.tsx';
 import { fetchConfig, queryKeys } from '../cache.ts';
 import { ErrorAlert } from '../components/ErrorAlert.tsx';
 import { errorMessage } from '../lib/format.ts';
+import { playMessageSound, setSoundEnabled, soundEnabled } from '../sound.ts';
 import { useTheme } from '../theme.tsx';
 
 function UsageBar({ used, limit }: { used: number; limit: number }) {
@@ -25,6 +29,7 @@ export function SettingsScreen() {
   });
   const { preference, setPreference } = useTheme();
   const { signOut } = useAuth();
+  const [sound, setSound] = useState(soundEnabled);
   const config = configQuery.data;
 
   return (
@@ -157,6 +162,27 @@ export function SettingsScreen() {
                     Dark
                   </ToggleGroupItem>
                 </ToggleGroup>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-sm">Sound</CardTitle>
+                <CardDescription className="text-xs">
+                  Your browser allows sound after you click anywhere in the inbox.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex items-center justify-between gap-4">
+                <Label htmlFor="message-sound">Play a sound for new visitor messages</Label>
+                <Switch
+                  id="message-sound"
+                  checked={sound}
+                  onCheckedChange={(enabled) => {
+                    setSoundEnabled(enabled);
+                    setSound(enabled);
+                    playMessageSound();
+                  }}
+                />
               </CardContent>
             </Card>
 

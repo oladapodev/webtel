@@ -22,6 +22,7 @@ export const defaultSettings: WidgetSettings = {
   greeting: 'Hi there. How can we help?',
   intro: 'Leave us a message and we will get back to you here.',
   email: 'optional',
+  sound: true,
 };
 
 export const defaultLabels: WebtelLabels = {
@@ -111,6 +112,7 @@ const SETTING_KEYS = new Set<string>([
   'email',
   'hideLauncher',
   'autoOpen',
+  'sound',
   'zIndex',
   'offset',
   'width',
@@ -252,7 +254,7 @@ function collect(input: unknown, out: WebtelOptions, invalid: string[]): void {
       if (email === 'hidden' || email === 'optional' || email === 'required') out.email = email;
       else invalid.push('email');
     }
-    for (const key of ['hideLauncher', 'autoOpen'] as const) {
+    for (const key of ['hideLauncher', 'autoOpen', 'sound'] as const) {
       const value = get(key);
       if (value === undefined) continue;
       if (typeof value === 'boolean') out[key] = value;
@@ -327,9 +329,10 @@ export function readPageOptions(script: HTMLScriptElement, settings: unknown): W
     const value = script.getAttribute(attribute);
     if (value !== null) raw[key] = value;
   }
-  const booleans: Array<[string, 'hideLauncher' | 'autoOpen']> = [
+  const booleans: Array<[string, 'hideLauncher' | 'autoOpen' | 'sound']> = [
     ['data-hide-launcher', 'hideLauncher'],
     ['data-auto-open', 'autoOpen'],
+    ['data-sound', 'sound'],
   ];
   for (const [attribute, key] of booleans) {
     const value = script.getAttribute(attribute);
@@ -385,6 +388,7 @@ function settingsFrom(input: Record<string, unknown>): WidgetSettings {
     greeting: options.greeting ?? defaultSettings.greeting,
     intro: options.intro ?? defaultSettings.intro,
     email: options.email ?? defaultSettings.email,
+    sound: options.sound ?? defaultSettings.sound,
   };
 }
 

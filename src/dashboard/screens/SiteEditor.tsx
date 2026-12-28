@@ -441,6 +441,15 @@ function SiteForm({ siteId, initial }: { siteId: string | null; initial: SiteFor
                 </ToggleGroup>
               </Field>
 
+              <Field orientation="horizontal">
+                <FieldLabel htmlFor="widget-sound">Play a sound when you reply</FieldLabel>
+                <Switch
+                  id="widget-sound"
+                  checked={widget.sound}
+                  onCheckedChange={(checked) => updateWidget('sound', checked)}
+                />
+              </Field>
+
               <Field>
                 <FieldLabel htmlFor="widget-launcher">Launcher label</FieldLabel>
                 <Input

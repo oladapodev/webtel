@@ -52,6 +52,7 @@ export function Playground({ origin, siteId }: { origin: string; siteId: string 
     greeting: values.greeting,
     intro: defaultSettings.intro,
     email: values.email,
+    sound: values.sound,
   };
 
   return (

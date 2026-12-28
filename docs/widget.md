@@ -128,6 +128,7 @@ Invalid options are ignored with one `console.warn`. Nothing is thrown into your
 | `email`         | `'hidden' \| 'optional' \| 'required'`                  | `'optional'`                                                | `data-email`          |
 | `hideLauncher`  | boolean                                                 | `false`                                                     | `data-hide-launcher`  |
 | `autoOpen`      | boolean                                                 | `false`                                                     | `data-auto-open`      |
+| `sound`         | boolean                                                 | `true`                                                      | `data-sound`          |
 | `zIndex`        | number, 0 or more                                       | `2147483000`                                                | —                     |
 | `offset`        | `{ x?: number, y?: number }`, each 0 or more            | `{ x: 20, y: 20 }`                                          | —                     |
 | `width`         | number in pixels, greater than 0                        | `380`                                                       | —                     |
@@ -392,6 +393,22 @@ document.dispatchEvent(new Event('webtel:open'));
 ```
 
 Both calls need the widget to be loaded already. Use the queue if the link can be clicked before the script arrives.
+
+### Turn off or replace the sound
+
+A short sound plays when your reply arrives while the panel is open. Turn it off in the inbox, with `data-sound="false"`, or with the `sound` option. To use your own sound, turn off the built-in one and listen for replies:
+
+```html
+<script>
+  window.webtelSettings = { sound: false };
+  window.Webtel = window.Webtel || { q: [] };
+  window.Webtel.q.push(['on', 'message:received', function () {
+    new Audio('/reply.mp3').play().catch(function () {});
+  }]);
+</script>
+```
+
+Browsers allow sound only after the visitor has clicked or typed on the page.
 
 ### Track events in analytics
 

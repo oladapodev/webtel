@@ -28,6 +28,7 @@ export const widgetSettings = z.object({
   greeting: z.string().trim().min(1).max(120),
   intro: z.string().trim().max(300),
   email: z.enum(['hidden', 'optional', 'required']),
+  sound: z.boolean(),
 });
 export type WidgetSettings = z.infer<typeof widgetSettings>;
 
@@ -40,6 +41,7 @@ export const defaultWidget: WidgetSettings = {
   greeting: 'Hi there. How can we help?',
   intro: 'Leave us a message and we will get back to you here.',
   email: 'optional',
+  sound: true,
 };
 
 export const createSite = z.object({
