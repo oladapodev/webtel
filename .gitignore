@@ -6,3 +6,5 @@ node_modules/
 .env.*
 dist/
 *.log
+deploy.local.json
+wrangler.local.jsonc
